@@ -8,6 +8,25 @@ App móvil en **Ionic + React + Capacitor + Supabase + Leaflet** para reportar p
 
 ---
 
+## Para el profesor: cómo probar todo
+
+**Demo en vivo:** https://luc-ia-campus.netlify.app (ábrela en el celular para usar el GPS y el acelerómetro reales).
+
+La app tiene dos tipos de usuario. Para probarlos, crea una cuenta de cada uno desde **Regístrate**:
+
+| Rol | Cómo crear la cuenta | Qué puede hacer |
+|---|---|---|
+| **Estudiante** | Regístrate → *Estudiante* → nombre, correo y contraseña | Ver el mapa, Ubicarme, crear reportes y seguir su estado |
+| **Personal de mantenimiento** | Regístrate → *Personal* → en **Código de personal** escribe **`LUCIA-STAFF-2026`** | Todo lo anterior **+** cambiar el estado: *Iniciar atención → Marcar resuelto → Reabrir* |
+
+- El correo no necesita ser real (no se envía confirmación).
+- El código se valida **en el servidor** (trigger de Supabase): si se escribe mal, la cuenta se crea como estudiante.
+- Para ver el **tiempo real**, abre las dos cuentas en ventanas distintas (una en incógnito): cuando el personal cambia el estado de un reporte, la otra ventana se actualiza sola.
+
+**Recorrido sugerido:** Estudiante → *Ubicarme* (clima y elevación) → *Nuevo reporte* (3 pasos) → *Guardar* → tocar el marcador → Personal → *Iniciar atención* → *Marcar resuelto* → volver a la ventana del estudiante y ver el cambio.
+
+---
+
 ## Cómo cumple cada requisito
 
 | Requisito del parcial | Dónde está |
@@ -42,10 +61,22 @@ App móvil en **Ionic + React + Capacitor + Supabase + Leaflet** para reportar p
 
 ---
 
+## Correr el proyecto en local
+
+**Opción A, con el backend del autor (más rápido):** crea el `.env` con estos valores (la *publishable key* es pública por diseño; la seguridad la dan las políticas RLS):
+
+```
+VITE_SUPABASE_URL=https://wylqwsthzflpgedrbfeq.supabase.co
+VITE_SUPABASE_KEY=sb_publishable_FkVj1Nb7mD5121C6FIIbRQ_eFU3WVnz
+VITE_DEMO_MODE=true
+```
+
+y sigue en el **Paso 3**. **Opción B, con tu propio Supabase:** sigue desde el **Paso 1**.
+
 ## Paso 1 · Supabase (10 min)
 
 1. https://supabase.com → **New project**.
-2. **SQL Editor → New query** → pega todo `supabase/schema.sql` → **Run**. Crea las tablas `perfiles` y `reportes`, las políticas RLS, el trigger del rol y activa Realtime.
+2. **SQL Editor → New query** → pega todo `supabase/schema.sql` → **Run**. Crea las tablas `perfiles` y `reportes`, las políticas RLS, los permisos de la API, el trigger del rol y activa Realtime.
 3. **Authentication → Sign In / Providers → Email**: desactiva **Confirm email** (para poder entrar apenas te registras).
 4. **Project Settings → API Keys**: copia la **Project URL** y la **Publishable key** (`sb_publishable_...`). **Nunca** uses la secret key.
 
@@ -97,7 +128,7 @@ npm run dev
 
 - **Elevación:** el enunciado pide mostrarla en el detalle pero no está en la lista de campos; se agregó la columna extra `elevacion_m` para que el detalle de cada marcador la muestre siempre.
 - **Campos extra** (`tipo`, `severidad`, `horas_estimadas`, `fecha_limite`, `estado`, `resuelto_at`, `autor_nombre`) son para los roles y la estimación de tiempo; los campos obligatorios del enunciado están todos.
-- **Mapa base:** CARTO Voyager (OpenStreetMap) con un filtro cálido para combinar con la paleta.
+- **Mapa base:** OpenStreetMap (sin clave) con un filtro cálido para combinar con la paleta.
 
 ## Estructura
 

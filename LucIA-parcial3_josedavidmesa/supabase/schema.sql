@@ -106,7 +106,15 @@ create policy "personal actualiza" on public.reportes
 create policy "borrar reportes" on public.reportes
   for delete to authenticated using ((select auth.uid()) = user_id or public.es_trabajador());
 
--- ── 3. Tiempo real (el mapa se actualiza solo) ──
+-- ── 3. Permisos de la API (los proyectos nuevos de Supabase no los dan por defecto) ──
+-- RLS sigue decidiendo QUÉ filas puede ver o cambiar cada usuario.
+grant usage on schema public to anon, authenticated;
+grant select on public.perfiles to authenticated;
+grant select, insert, update, delete on public.reportes to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+grant execute on function public.es_trabajador() to authenticated;
+
+-- ── 4. Tiempo real (el mapa se actualiza solo) ──
 do $$
 begin
   alter publication supabase_realtime add table public.reportes;
